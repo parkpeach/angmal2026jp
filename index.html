@@ -165,6 +165,19 @@ html,body,button,input,select,textarea,.boot-panel{font-family:var(--font-family
 @container (min-width:720px){.live-grade.full-result-grade .full-result-twinkle{display:block}}
 @container (max-width:560px){.live-grade.full-result-grade{gap:.1em;padding:3px 2px}.full-result-grade .full-result-star{width:.76em;height:.76em;flex-basis:.76em}}
 
+
+/* Server switch: match the Korean site's existing header controls. */
+.server-switch{display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:0 0 auto;padding:8px 11px;border:1px solid #e2d5ef;border-radius:12px;background:#f3edf8;color:#655379;font-size:13px;line-height:1.45;font-weight:750;text-decoration:none;white-space:nowrap;transition:background .15s}
+.server-switch:hover{background:#e8def3}
+.header-inner .brand{flex-shrink:0}
+.header-actions .text-btn{white-space:nowrap}
+.shared-header-actions .pill{display:inline-flex;white-space:nowrap}
+@media(max-width:600px){
+ .server-switch{font-size:11px;padding:7px 8px}
+ .header-inner{height:auto;min-height:66px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px;row-gap:6px}
+ .header-actions{flex-wrap:wrap;justify-content:flex-end;gap:3px;margin-left:auto}
+ .shared-header-actions .pill{font-size:11px;padding:5px 8px}
+}
 </style></head>
 <body><div id="app"><section class="boot-panel"><h1>あんスタ総決算</h1><p>記録を読み込んでいます。</p><details open><summary>画面が切り替わらない場合</summary><p>添付ファイルのプレビューでは動作しない場合があります。<br>ファイルを保存し、ChromeまたはEdgeで開いてください。</p></details><noscript><p class="boot-error">JavaScriptが無効です。保存したHTMLをブラウザで開いてください。</p></noscript><p id="boot-error" class="boot-error" hidden></p></section></div>
 <dialog id="modal" class="modal" aria-labelledby="modal-title"><div class="modal-head"><h2 id="modal-title"></h2><button class="close-btn" data-action="close-modal" aria-label="閉じる">×</button></div><div id="modal-body" class="modal-body"></div></dialog><div id="toast" class="toast" role="status" aria-live="polite"></div><input type="file" id="restore-input" accept=".json,application/json" hidden>
@@ -264,8 +277,11 @@ html,body,button,input,select,textarea,.boot-panel{font-family:var(--font-family
   function iconAvatar(r, level) {
     return '<span class="avatar g' + level + '" style="' + monthStyle(r.month) + '"><span class="avatar-ring"><img src="' + src(r.face) + '" alt="' + esc(r.character) + '"></span><span class="avatar-badge">' + LEVELS[level] + '</span></span>';
   }
+  function serverSwitchLink() {
+    return '<a class="server-switch" href="https://parkpeach.github.io/enstar2026/" aria-label="サーバー選択：韓国版へ移動"><span aria-hidden="true">🔁</span>サーバー選択</a>';
+  }
   function header() {
-    return '<header class="header"><div class="wrap header-inner"><button class="brand" data-action="home" aria-label="あんスタ総決算 トップページ"><span class="brand-icon" aria-hidden="true">✦</span><span class="brand-text">あんスタ総決算<small>MY ENSEMBLE YEAR</small></span></button><nav class="header-actions" aria-label="メインメニュー"><span class="pill">2026 · Music</span><button class="text-btn" data-action="schedule">月別一覧</button><button class="text-btn" data-action="result">自分の結果<span id="header-count" class="badgenumber">' + count() + '</span></button><button class="text-btn header-help" data-action="help">ヘルプ</button></nav></div></header>';
+    return '<header class="header"><div class="wrap header-inner"><button class="brand" data-action="home" aria-label="あんスタ総決算 トップページ"><span class="brand-icon" aria-hidden="true">✦</span><span class="brand-text">あんスタ総決算<small>MY ENSEMBLE YEAR</small></span></button><nav class="header-actions" aria-label="メインメニュー"><span class="pill">2026 · Music</span><button class="text-btn" data-action="result">自分の結果<span id="header-count" class="badgenumber">' + count() + '</span></button><button class="text-btn header-help" data-action="help">ヘルプ</button>'+serverSwitchLink()+'</nav></div></header>';
   }
   // Shared copyright notice for the footer, help, and every banner preview.
   function copyrightNotice() {
@@ -335,7 +351,7 @@ html,body,button,input,select,textarea,.boot-panel{font-family:var(--font-family
   }
   function month() {
     var m = state.month, entries = monthEntries(m), fes = entries.filter(function (e) { return e.kind === 'fes'; });
-    return header() + monthNav() + '<main class="wrap month-page" style="' + monthStyle(m) + '" data-palette-month="' + m + '"><section class="month-head"><div><h1 class="month-title">' + m + '月</h1><p class="month-guidance">獲得したカードの限界突破回数を選んでください。同じボタンを押すと取り消せます。</p></div><div class="count-card"><strong id="month-count">' + count(m) + '</strong><span>獲得カード</span></div></section><div class="instruction-row">' + legend() + '</div>' + (entries.length ? turnRows(m) : '<p class="notice">12月のイベント・スカウトは詳細発表待ちです。</p>') + (fes.length ? '<section class="fes-section"><h2 class="fes-heading">' + esc(CAT.fesHeadings[String(m)]) + '</h2><div class="fes-grid">' + fes.map(fesCard).join('') + '</div></section>' : '') + '</main><div class="bottom-bar"><div class="progress"><i style="width:' + (m / 12 * 100) + '%"></i></div><div class="wrap bottom-inner"><div class="bottom-status"><span id="total-count">' + count() + '</span>種類の記録<br><span class="tiny">' + (savingAvailable ? 'このブラウザに自動保存' : 'バックアップをご利用ください') + '</span></div><div class="bottom-actions"><button class="btn" data-action="prev" ' + (m === 1 ? 'disabled' : '') + '>← 前へ</button><button class="btn primary" data-action="next">' + (m === 12 ? '結果を見る ✧' : '次へ →') + '</button></div></div></div>';
+    return header() + monthNav() + '<main class="wrap month-page" style="' + monthStyle(m) + '" data-palette-month="' + m + '"><section class="month-head"><div><h1 class="month-title">' + m + '月</h1><p class="month-guidance">獲得したカードの限界突破回数を選んでください。同じボタンを押すと取り消せます。</p></div><div class="count-card"><strong id="month-count">' + count(m) + '</strong><span>獲得カード</span></div></section><div class="instruction-row">' + legend() + '</div>' + (entries.length ? turnRows(m) : '<p class="notice">12月のイベント・スカウトは詳細発表待ちです。</p>') + (fes.length ? '<section class="fes-section"><h2 class="fes-heading">' + esc(CAT.fesHeadings[String(m)]) + '</h2><div class="fes-grid">' + fes.map(fesCard).join('') + '</div></section>' : '') + '</main><div class="bottom-bar"><div class="progress"><i style="width:' + (m / 12 * 100) + '%"></i></div><div class="wrap bottom-inner"><div class="bottom-status"><span id="total-count">' + count() + '</span>種類の記録' + (savingAvailable ? 'を' : '') + '<br><span class="tiny">' + (savingAvailable ? 'このブラウザに自動保存' : 'バックアップをご利用ください') + '</span></div><div class="bottom-actions"><button class="btn" data-action="prev" ' + (m === 1 ? 'disabled' : '') + '>← 前へ</button><button class="btn primary" data-action="next">' + (m === 12 ? '結果を見る ✧' : '次へ →') + '</button></div></div></div>';
   }
   function scheduleRows(m) {
     var offset = 1;
@@ -476,7 +492,7 @@ html,body,button,input,select,textarea,.boot-panel{font-family:var(--font-family
       }
       selectedList='<details class="selected-list"><summary>選んだカードの詳細</summary>'+selectedList+'</details>';
     }else controls='<section class="empty-result"><h2>まだカードが選択されていません</h2><p>月別一覧で獲得したカードを選んでください。</p><button class="btn primary" data-action="start">カードを選ぶ →</button></section>';
-    if(sharedMode)return '<header class="header"><div class="wrap header-inner"><button class="brand" data-action="own-home">あんスタ総決算</button><span class="pill">2026 · Music</span></div></header><main class="wrap result-page"><div class="page-top"><h1>シェアされたあんスタ総決算</h1></div>'+controls+selectedList+'<div class="shared-create"><button class="btn primary" data-action="own-home">自分も総決算を作る →</button></div></main><footer class="footer wrap">'+copyrightNotice()+'</footer>';
+    if(sharedMode)return '<header class="header"><div class="wrap header-inner shared-header-inner"><button class="brand" data-action="own-home">あんスタ総決算</button><nav class="header-actions shared-header-actions" aria-label="メインメニュー"><span class="pill">2026 · Music</span>'+serverSwitchLink()+'</nav></div></header><main class="wrap result-page"><div class="page-top"><h1>シェアされたあんスタ総決算</h1></div>'+controls+selectedList+'<div class="shared-create"><button class="btn primary" data-action="own-home">自分も総決算を作る →</button></div></main><footer class="footer wrap">'+copyrightNotice()+'</footer>';
     return header()+'<main class="wrap result-page"><div class="page-top"><div><h1>私のあんスタ総決算</h1></div><button class="btn" data-action="start">← 選択を変更</button></div>'+controls+selectedList+'</main>'+footer();
   }
   function render(scroll) {
